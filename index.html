@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سلسلة الملك 2027 — نظام الإقفال التام 40/40 | م/عبدالرحمن احمد</title>
+  <style>
+    :root{
+      --bg:#040914; --card:#0d172b; --card2:#152442; --gold:#fbbf24; --gold2:#f59e0b;
+      --cyan:#38bdf8; --ok:#22c55e; --bad:#f43f5e; --purple:#a855f7;
+      --text:#f8fafc; --muted:#94a3b8; --line:rgba(148,163,184,.2);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:radial-gradient(circle at top,#14284e,var(--bg) 62%);color:var(--text);min-height:100vh;padding-bottom:92px}
+    #confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+
+    header{padding:13px 16px;background:rgba(13,23,43,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:25}
+    .brand{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:840px;margin:0 auto}
+    .brand h1{font-size:16px;font-weight:900;color:var(--gold)}
+    .brand p{font-size:11px;color:var(--muted);margin-top:2px}
+    .stats{display:flex;gap:6px;flex-wrap:wrap}
+    .pill{background:#020617;border:1px solid rgba(251,191,36,.42);color:var(--gold);padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:900;white-space:nowrap}
+    .pill.ok{border-color:rgba(34,197,94,.45);color:#4ade80}
+
+    .wrap{max-width:840px;margin:12px auto;padding:0 14px;display:grid;gap:13px}
+
+    /* شريط الوحدات */
+    .unitBar,.lessonBar{display:flex;gap:8px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+    .unitBar::-webkit-scrollbar,.lessonBar::-webkit-scrollbar{display:none}
+    .ubtn,.lbtn{background:var(--card);border:1px solid var(--line);color:#cbd5e1;padding:9px 13px;border-radius:12px;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+    .ubtn.active{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1f1100;border-color:transparent}
+    .lbtn.active{background:rgba(56,189,248,.16);border-color:var(--cyan);color:var(--cyan)}
+
+    /* مؤشر التقفيل */
+    .readyBox{background:linear-gradient(135deg,#0f1f3d,#0a1324);border:1px solid rgba(251,191,36,.3);border-radius:16px;padding:11px 14px;display:grid;gap:6px}
+    .readyTop{display:flex;justify-content:space-between;font-size:12px;font-weight:800}
+    .prog{height:9px;background:#020617;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+    .progFill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold2),var(--ok));transition:.35s}
+
+    /* الشخصية التشجيعية */
+    .coach{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#122449,#0d172b);border:1px solid rgba(56,189,248,.34);border-radius:18px;padding:12px 14px}
+    .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1f1100;display:grid;place-items:center;font-size:23px;flex-shrink:0;box-shadow:0 6px 18px rgba(245,158,11,.38)}
+    .coachTxt b{font-size:13px;color:var(--cyan);display:block;margin-bottom:2px}
+    .coachTxt p{font-size:12.8px;color:#e2e8f0;line-height:1.55}
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:17px;display:grid;gap:13px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+    .section{display:none}
+    .section.active{display:grid;gap:13px}
+
+    .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);font-weight:800;gap:8px;flex-wrap:wrap}
+    .tag{background:rgba(56,189,248,.14);color:var(--cyan);padding:3px 10px;border-radius:99px;font-size:11px}
+    .tag.peak{background:rgba(168,85,247,.2);color:#d8b4fe;border:1px solid rgba(168,85,247,.45)}
+    .qText{font-size:16px;font-weight:800;line-height:1.7}
+    .opts{display:grid;gap:9px}
+    .opt{text-align:right;background:var(--card2);border:1px solid var(--line);color:var(--text);padding:13px 14px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+    .opt:active{transform:scale(.99)}
+    .opt.ok{border-color:var(--ok);background:rgba(34,197,94,.18);color:#bbf7d0}
+    .opt.bad{border-color:var(--bad);background:rgba(244,63,94,.18);color:#fecdd3}
+    .fb{padding:12px;border-radius:14px;font-size:13px;line-height:1.65;display:none}
+    .btn{background:linear-gradient(90deg,var(--gold2),var(--gold));color:#1f1100;border:none;padding:11px 18px;border-radius:13px;font-size:13.5px;font-weight:900;cursor:pointer}
+    .btn.ghost{background:transparent;color:#cbd5e1;border:1px solid var(--line)}
+
+    /* مدرب المقالي */
+    .essayItem{background:#070e1f;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+    .keyRow{display:flex;flex-wrap:wrap;gap:6px}
+    .keyChip{background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);color:var(--gold);padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+    .modelAns{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);border-radius:12px;padding:11px;font-size:13.2px;line-height:1.7;color:#dcfce7;display:none}
+
+    /* قناص الخرائط */
+    .mapWrap{background:#061224;border:1px solid rgba(56,189,248,.3);border-radius:18px;padding:10px;display:grid;place-items:center}
+    .mapWrap svg{width:100%;max-width:360px;height:auto}
+    .pin{cursor:pointer}
+    .pin circle{fill:#f59e0b;stroke:#fff;stroke-width:2}
+    .pin.active circle{fill:#38bdf8;r:13}
+    .pin.done circle{fill:#22c55e}
+    .pin text{fill:#0f172a;font-size:11px;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+
+    /* اسأل الملك */
+    .searchBox{display:flex;gap:8px}
+    .searchBox input{flex:1;background:#070e1f;border:1px solid var(--line);color:#fff;padding:12px 14px;border-radius:14px;font-size:14px;outline:none}
+    .searchBox input:focus{border-color:var(--gold)}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{background:#070e1f;border:1px solid var(--line);color:#cbd5e1;padding:6px 10px;border-radius:99px;font-size:11.5px;cursor:pointer}
+    .ansCard{background:#070e1f;border:1px solid rgba(251,191,36,.32);border-radius:16px;padding:14px;display:grid;gap:6px}
+    .ansCard h4{color:var(--gold);font-size:14px;line-height:1.5}
+    .ansCard p{color:#e2e8f0;font-size:13.3px;line-height:1.7}
+
+    /* الامتحانات */
+    .examItem{background:#070e1f;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .examItem h3{font-size:14px;color:#fff}
+    .examItem p{font-size:12px;color:var(--muted);margin-top:3px}
+    .examQ{background:#070e1f;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:9px}
+    .examOpt{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:9px 10px;border-radius:10px;background:var(--card);cursor:pointer}
+
+    /* شريط التنقل */
+    nav{position:fixed;bottom:0;left:0;right:0;background:rgba(13,23,43,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:30}
+    .tab{background:none;border:none;color:var(--muted);padding:9px 2px;font-size:10px;font-weight:800;cursor:pointer;display:grid;gap:3px;place-items:center;position:relative}
+    .tab span.ico{font-size:17px}
+    .tab.active{color:var(--gold)}
+    .badge{position:absolute;top:4px;left:12%;background:var(--bad);color:#fff;font-size:9.5px;padding:1px 5px;border-radius:99px;font-weight:900;display:none}
+  </style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<header>
+  <div class="brand">
+    <div>
+      <h1>👑 سلسلة الملك 2027 — الإقفال التام 40/40</h1>
+      <p>دراسات ثالثة إعدادي (ترم 1) • إعداد: م/عبدالرحمن احمد</p>
+    </div>
+    <div class="stats">
+      <span class="pill" id="ptsPill">⭐ 0</span>
+      <span class="pill ok" id="streakPill">🔥 0</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="unitBar" id="unitBar"></div>
+
+  <div class="readyBox">
+    <div class="readyTop">
+      <span style="color:var(--gold)">مؤشر ضمان الدرجة النهائية</span>
+      <span id="readyPct" style="color:#4ade80">0%</span>
+    </div>
+    <div class="prog"><div class="progFill" id="readyFill"></div></div>
+  </div>
+
+  <div class="coach">
+    <div class="avatar" id="coachIcon">👑</div>
+    <div class="coachTxt">
+      <b id="coachTitle">المعلم الذكي — منهج 2027 الجديد</b>
+      <p id="coachMsg">ابدأ حل الأسئلة والخرائط والمقالي، وأي غلطة بتتحفظ في «أخطائي» لحد ما تصفرها وتضمن 40/40!</p>
+    </div>
+  </div>
+
+  <!-- 1) الأسئلة -->
+  <section id="sec-quiz" class="section active">
+    <div class="lessonBar" id="lessonBar"></div>
+    <div class="card">
+      <div class="meta">
+        <span id="qCount">سؤال 1 / 1</span>
+        <span class="tag" id="qType">أساسي</span>
+      </div>
+      <div class="qText" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="fb" id="qFb"></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" id="soundToggle">🔊 الصوت: شغال</button>
+        <button class="btn" id="nextQBtn">السؤال التالي ⬅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2) مدرب المقالي -->
+  <section id="sec-essay" class="section">
+    <div class="card">
+      <div class="meta">
+        <strong style="color:var(--gold);font-size:15px">✍️ مدرب المقالي (الكلمات الذهبية للدرجة النهائية)</strong>
+        <span style="color:var(--cyan);font-size:11.5px">فكّر ثم اكشف الإجابة النموذجية</span>
+      </div>
+      <div id="essayList" style="display:grid;gap:12px"></div>
+    </div>
+  </section>
+
+  <!-- 3) قناص الخرائط -->
+  <section id="sec-maps" class="section">
+    <div class="card">
+      <div class="meta">
+        <strong style="color:var(--gold);font-size:15px">🗺️ قناص الخرائط التفاعلي</strong>
+        <span id="mapProgress" style="color:var(--cyan)">0 / 0</span>
+      </div>
+      <div class="lessonBar" id="mapSwitchBar"></div>
+      <div class="mapWrap" id="mapStage"></div>
+      <div id="mapQuizBox" style="display:grid;gap:10px"></div>
+    </div>
+  </section>
+
+  <!-- 4) صندوق أخطائي -->
+  <section id="sec-mistakes" class="section">
+    <div class="card">
+      <div class="meta">
+        <strong style="color:#fb7185;font-size:15px">🔥 صندوق أخطائي (صفّرها تضمن 40/40)</strong>
+        <span id="mCountTxt">0 أخطاء</span>
+      </div>
+      <div id="mistakesArea" style="display:grid;gap:12px"></div>
+    </div>
+  </section>
+
+  <!-- 5) اسأل الملك -->
+  <section id="sec-ask" class="section">
+    <div class="card">
+      <h3 style="font-size:15.5px;color:var(--gold)">💬 اسأل الملك أي سؤال في منهجك (إجابة فورية)</h3>
+      <div class="searchBox">
+        <input id="askInput" type="text" placeholder="اكتب كلمة: قناة بنما، المايا، الكيبو، ماجلان، أحمد بن ماجد..." />
+        <button class="btn" id="askBtn">إجابة</button>
+      </div>
+      <div class="chips" id="quickChips"></div>
+      <div id="askResults" style="display:grid;gap:10px"></div>
+    </div>
+  </section>
+
+  <!-- 6) الامتحانات -->
+  <section id="sec-exams" class="section">
+    <div class="card" id="examListCard">
+      <h3 style="font-size:15.5px;color:var(--gold)">📝 امتحانات الوحدة (تصحيح فوري وتحويل الأخطاء)</h3>
+      <div id="examList" style="display:grid;gap:10px"></div>
+    </div>
+    <div class="card" id="examRunner" style="display:none">
+      <div class="meta">
+        <strong id="examTitle" style="color:var(--gold);font-size:14.5px"></strong>
+        <button class="btn ghost" id="backExamsBtn" style="padding:6px 12px;font-size:12px">رجوع</button>
+      </div>
+      <div id="examQuestions" style="display:grid;gap:12px"></div>
+      <button class="btn" id="submitExamBtn">تصحيح الامتحان وعرض الدرجة</button>
+      <div class="fb" id="examResult"></div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button class="tab active" data-t="quiz"><span class="ico">🎯</span>الأسئلة</button>
+  <button class="tab" data-t="essay"><span class="ico">✍️</span>المقالي</button>
+  <button class="tab" data-t="maps"><span class="ico">🗺️</span>الخرائط</button>
+  <button class="tab" data-t="mistakes"><span class="ico">🔥</span>أخطائي<span class="badge" id="mBadge">0</span></button>
+  <button class="tab" data-t="ask"><span class="ico">💬</span>اسأل</button>
+  <button class="tab" data-t="exams"><span class="ico">📝</span>امتحانات</button>
+</nav>
+
+<!-- ملفات الوحدات: كل وحدة تضيفها على GitHub بتظهر تلقائياً في التطبيق -->
+<script src="unit1.js"></script>
+<script src="unit2.js"></script>
+<script src="unit3.js"></script>
+<script src="unit4.js"></script>
+
+<script>
+const UNITS = window.MALIK_UNITS || [];
+const ALL_QS = UNITS.flatMap(u => u.lessons.flatMap(l => l.qs));
+const Q_MAP = Object.fromEntries(ALL_QS.map(q => [q.id, q]));
+const ALL_PINS = UNITS.flatMap(u => (u.maps || []).flatMap(m => m.pins));
+const ALL_QA = UNITS.flatMap(u => u.qa || []);
+const TOTAL_ITEMS = Math.max(1, ALL_QS.length + ALL_PINS.length);
+
+const PRAISE = [
+  'عاش يا بطل! إجابة نموذجية ومضمونة في الامتحان!',
+  'برافو عليك! إنت ماشي بخطى ثابتة نحو 40 من 40!',
+  'الله ينور عليك! ده مستوى الأوائل بجد!',
+  'ممتاز يا ملك الدراسات! كمل على نفس التركيز!'
+];
+const MOTIVATE = [
+  'ولا يهمك يا بطل! سجلتلك السؤال في «أخطائي» عشان تراجعه وتقفله.',
+  'أحسن إنك تغلط هنا مش في لجنة الامتحان! اقرأ التوضيح تحت وهتثبت.',
+  'قريبة جداً! ركّز في المعلومة وهرجع أختبرك فيها في صندوق أخطائي.'
+];
+
+let curUnitIdx = 0, curLessonIdx = 0, qIdx = 0, locked = false, soundOn = true, streak = 0;
+let curMapIdx = 0, activePin = null, curExam = null, actx = null;
+
+let pts = Number(localStorage.getItem('mk27_pts') || 0);
+let solvedIds = new Set(JSON.parse(localStorage.getItem('mk27_solved') || '[]'));
+let mistakeIds = new Set(JSON.parse(localStorage.getItem('mk27_mistakes') || '[]'));
+let mapDone = new Set(JSON.parse(localStorage.getItem('mk27_maps') || '[]'));
+
+function curUnit(){ return UNITS[curUnitIdx]; }
+
+function saveState(){
+  localStorage.setItem('mk27_pts', pts);
+  localStorage.setItem('mk27_solved', JSON.stringify([...solvedIds]));
+  localStorage.setItem('mk27_mistakes', JSON.stringify([...mistakeIds]));
+  localStorage.setItem('mk27_maps', JSON.stringify([...mapDone]));
+  document.getElementById('ptsPill').textContent = '⭐ ' + pts;
+  document.getElementById('streakPill').textContent = '🔥 ' + streak;
+  const pct = Math.min(100, Math.round(((solvedIds.size + mapDone.size) / TOTAL_ITEMS) * 100));
+  document.getElementById('readyPct').textContent = pct + '%';
+  document.getElementById('readyFill').style.width = pct + '%';
+  const b = document.getElementById('mBadge');
+  b.textContent = mistakeIds.size;
+  b.style.display = mistakeIds.size ? 'inline-block' : 'none';
+}
+
+// ===== الصوت والاحتفالات =====
+function playApplause(){
+  if(!soundOn) return;
+  if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  const now = actx.currentTime;
+  for(let i=0;i<7;i++){
+    const buf = actx.createBuffer(1, actx.sampleRate*0.09, actx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let j=0;j<d.length;j++) d[j] = (Math.random()*2-1)*Math.exp(-j/(d.length*0.35));
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const flt = actx.createBiquadFilter(); flt.type='bandpass'; flt.frequency.value = 1100 + i*120;
+    const g = actx.createGain(); g.gain.value = 0.24;
+    src.connect(flt); flt.connect(g); g.connect(actx.destination);
+    src.start(now + i*0.085);
+  }
+  [523,659,784,1046].forEach((f,i)=>{
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(f, now + i*0.08);
+    g.gain.setValueAtTime(0.11, now + i*0.08);
+    g.gain.exponentialRampToValueAtTime(0.001, now + i*0.08 + 0.22);
+    o.connect(g); g.connect(actx.destination);
+    o.start(now + i*0.08); o.stop(now + i*0.08 + 0.24);
+  });
+}
+function playSoft(){
+  if(!soundOn) return;
+  if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  const now = actx.currentTime;
+  [330,392].forEach((f,i)=>{
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f, now + i*0.12);
+    g.gain.setValueAtTime(0.09, now + i*0.12);
+    g.gain.exponentialRampToValueAtTime(0.001, now + i*0.12 + 0.2);
+    o.connect(g); g.connect(actx.destination);
+    o.start(now + i*0.12); o.stop(now + i*0.12 + 0.22);
+  });
+}
+function speak(txt){
+  if(!soundOn || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = 'ar-EG'; u.rate = 1.03;
+  window.speechSynthesis.speak(u);
+}
+
+const cCanvas = document.getElementById('confetti'), cCtx = cCanvas.getContext('2d');
+let confs = [];
+function resizeC(){ cCanvas.width = innerWidth; cCanvas.height = innerHeight; }
+resizeC(); addEventListener('resize', resizeC);
+function launchConfetti(){
+  const cols = ['#fbbf24','#38bdf8','#22c55e','#f43f5e','#a855f7'];
+  for(let i=0;i<75;i++){
+    confs.push({ x:innerWidth/2+(Math.random()-0.5)*150, y:innerHeight*0.35, vx:(Math.random()-0.5)*11, vy:-Math.random()*9-2, s:6+Math.random()*5, c:cols[i%cols.length], life:1 });
+  }
+}
+(function tick(){
+  requestAnimationFrame(tick);
+  if(!confs.length){ cCtx.clearRect(0,0,cCanvas.width,cCanvas.height); return; }
+  cCtx.clearRect(0,0,cCanvas.width,cCanvas.height);
+  for(let i=confs.length-1;i>=0;i--){
+    const p = confs[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.28; p.life-=0.015;
+    cCtx.globalAlpha = Math.max(0,p.life); cCtx.fillStyle = p.c;
+    cCtx.fillRect(p.x,p.y,p.s,p.s*0.6);
+    if(p.life<=0) confs.splice(i,1);
+  }
+  cCtx.globalAlpha = 1;
+})();
+
+function setCoach(icon, title, msg){
+  document.getElementById('coachIcon').textContent = icon;
+  document.getElementById('coachTitle').textContent = title;
+  document.getElementById('coachMsg').textContent = msg;
+}
+
+// ===== شريط الوحدات =====
+function renderUnitBar(){
+  const bar = document.getElementById('unitBar'); bar.innerHTML = '';
+  UNITS.forEach((u,i)=>{
+    const b = document.createElement('button');
+    b.className = 'ubtn' + (i===curUnitIdx?' active':'');
+    b.textContent = u.title;
+    b.onclick = ()=>{
+      curUnitIdx = i; curLessonIdx = 0; qIdx = 0; curMapIdx = 0; activePin = null;
+      renderAllUnitViews();
+    };
+    bar.appendChild(b);
+  });
+}
+
+// ===== 1) الأسئلة =====
+function renderLessonBar(){
+  const bar = document.getElementById('lessonBar'); bar.innerHTML = '';
+  curUnit().lessons.forEach((l,i)=>{
+    const b = document.createElement('button');
+    b.className = 'lbtn' + (i===curLessonIdx?' active':'');
+    b.textContent = l.title;
+    b.onclick = ()=>{ curLessonIdx = i; qIdx = 0; renderLessonBar(); renderQuiz(); };
+    bar.appendChild(b);
+  });
+}
+function renderQuiz(){
+  locked = false;
+  const lesson = curUnit().lessons[curLessonIdx];
+  const item = lesson.qs[qIdx % lesson.qs.length];
+  document.getElementById('qCount').textContent = `${lesson.title} • سؤال ${(qIdx % lesson.qs.length)+1} / ${lesson.qs.length}`;
+  const tEl = document.getElementById('qType');
+  tEl.textContent = item.type;
+  tEl.className = 'tag' + (item.type==='تميز' ? ' peak' : '');
+  document.getElementById('qText').textContent = item.q;
+  const fb = document.getElementById('qFb'); fb.style.display='none';
+  const opts = document.getElementById('qOpts'); opts.innerHTML = '';
+
+  item.opts.forEach((txt, i)=>{
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = txt;
+    b.onclick = ()=>{
+      if(locked) return;
+      locked = true;
+      [...opts.children][item.ans].classList.add('ok');
+      if(i === item.ans){
+        pts += 20; streak++;
+        solvedIds.add(item.id); mistakeIds.delete(item.id);
+        const msg = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+        playApplause(); launchConfetti(); speak(msg);
+        setCoach('🎉', 'إجابة ممتازة! (+20 نقطة)', msg);
+        fb.style.background='rgba(34,197,94,.14)'; fb.style.border='1px solid rgba(34,197,94,.42)';
+        fb.textContent = 'التوضيح من الكتاب: ' + item.why;
+      } else {
+        b.classList.add('bad'); streak = 0;
+        mistakeIds.add(item.id);
+        const msg = MOTIVATE[Math.floor(Math.random()*MOTIVATE.length)];
+        playSoft(); speak(msg);
+        setCoach('💪', 'ولا يهمك — اتسجّل في «أخطائي»!', msg);
+        fb.style.background='rgba(244,63,94,.14)'; fb.style.border='1px solid rgba(244,63,94,.42)';
+        fb.textContent = 'الإجابة الصحيحة: «' + item.opts[item.ans] + '» — ' + item.why;
+      }
+      fb.style.display='block';
+      saveState();
+    };
+    opts.appendChild(b);
+  });
+}
+document.getElementById('nextQBtn').onclick = ()=>{ qIdx++; renderQuiz(); };
+document.getElementById('soundToggle').onclick = e=>{
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊 الصوت: شغال' : '🔇 الصوت: مكتوم';
+};
+
+// ===== 2) مدرب المقالي =====
+function renderEssays(){
+  const list = document.getElementById('essayList'); list.innerHTML = '';
+  const items = curUnit().essays || [];
+  items.forEach(it=>{
+    const d = document.createElement('div'); d.className = 'essayItem';
+    d.innerHTML = `
+      <div class="meta"><span class="tag">${it.kind}</span><span>${it.lesson}</span></div>
+      <strong style="font-size:15px;line-height:1.6">${it.q}</strong>
+      <div class="keyRow">${it.keys.map(k=>`<span class="keyChip">🔑 ${k}</span>`).join('')}</div>
+      <div class="modelAns">${it.ans}</div>
+      <button class="btn ghost" style="justify-self:start;padding:7px 14px;font-size:12px">اكشف الإجابة النموذجية</button>`;
+    const ansDiv = d.querySelector('.modelAns'), btn = d.querySelector('button');
+    btn.onclick = ()=>{
+      const open = ansDiv.style.display === 'block';
+      ansDiv.style.display = open ? 'none' : 'block';
+      btn.textContent = open ? 'اكشف الإجابة النموذجية' : 'إخفاء الإجابة';
+      if(!open){ pts += 5; saveState(); }
+    };
+    list.appendChild(d);
+  });
+}
+
+// ===== 3) قناص الخرائط =====
+function renderMaps(){
+  const maps = curUnit().maps || [];
+  const bar = document.getElementById('mapSwitchBar'); bar.innerHTML = '';
+  if(!maps.length){
+    document.getElementById('mapStage').innerHTML = '<p style="color:#94a3b8;padding:20px">هذه الوحدة لا تحتوي على خرائط صماء.</p>';
+    document.getElementById('mapQuizBox').innerHTML = '';
+    return;
+  }
+  const unitPins = maps.flatMap(m=>m.pins);
+  const doneCount = unitPins.filter(p=>mapDone.has(p.id)).length;
+  document.getElementById('mapProgress').textContent = `${doneCount} / ${unitPins.length}`;
+
+  maps.forEach((m,i)=>{
+    const b = document.createElement('button');
+    b.className = 'lbtn' + (i===curMapIdx?' active':'');
+    b.textContent = m.title;
+    b.onclick = ()=>{ curMapIdx = i; activePin = null; renderMaps(); };
+    bar.appendChild(b);
+  });
+
+  const m = maps[curMapIdx];
+  document.getElementById('mapStage').innerHTML = m.svg;
+  const g = document.getElementById('mapPins');
+  m.pins.forEach(p=>{
+    const grp = document.createElementNS('http://www.w3.org/2000/svg','g');
+    grp.setAttribute('class','pin'+(mapDone.has(p.id)?' done':'')+(activePin && activePin.id===p.id?' active':''));
+    grp.innerHTML = `<circle cx="${p.x}" cy="${p.y}" r="11"></circle><text x="${p.x}" y="${p.y}">${p.n}</text>`;
+    grp.onclick = ()=>{ activePin = p; renderMaps(); renderPinQ(p); };
+    g.appendChild(grp);
+  });
+  if(!activePin || !m.pins.some(x=>x.id===activePin.id)){
+    activePin = m.pins[0];
+    renderPinQ(activePin);
+  }
+}
+function renderPinQ(p){
+  const box = document.getElementById('mapQuizBox');
+  box.innerHTML = `<div class="qText" style="font-size:15px">📍 ${p.q}</div><div class="opts" id="mOpts"></div>`;
+  const mo = document.getElementById('mOpts');
+  p.opts.forEach((o,i)=>{
+    const b = document.createElement('button'); b.className='opt'; b.textContent=o;
+    b.onclick = ()=>{
+      [...mo.children][p.ans].classList.add('ok');
+      if(i === p.ans){
+        mapDone.add(p.id); pts += 15; streak++;
+        playApplause(); launchConfetti();
+        setCoach('🗺️','قناص خرائط محترف!',`ممتاز! حددت رقم (${p.n}) صح 100%.`);
+        saveState();
+        setTimeout(()=>{
+          const list = curUnit().maps[curMapIdx].pins;
+          activePin = list[(list.findIndex(x=>x.id===p.id)+1) % list.length];
+          renderMaps(); renderPinQ(activePin);
+        }, 650);
+      } else {
+        b.classList.add('bad'); streak = 0; playSoft();
+        setCoach('💪','ركّز في مكان الرقم!',`الإجابة الصحيحة لرقم (${p.n}) هي: ${p.opts[p.ans]}`);
+        saveState();
+      }
+    };
+    mo.appendChild(b);
+  });
+}
+
+// ===== 4) صندوق أخطائي =====
+function renderMistakes(){
+  const box = document.getElementById('mistakesArea'); box.innerHTML = '';
+  document.getElementById('mCountTxt').textContent = `${mistakeIds.size} أخطاء متبقية`;
+  if(!mistakeIds.size){
+    box.innerHTML = `<div class="ansCard"><h4>🏆 ممتاز! صندوق الأخطاء فاضي تماماً</h4><p>كل سؤال غلطت فيه صححته واتقنته! كمّل الخرائط والمقالي والامتحانات عشان تقفل 40/40.</p></div>`;
+    return;
+  }
+  [...mistakeIds].forEach(id=>{
+    const item = Q_MAP[id]; if(!item) return;
+    const card = document.createElement('div'); card.className = 'examQ';
+    card.innerHTML = `<strong style="font-size:14.5px;line-height:1.6">${item.q}</strong>`;
+    const ow = document.createElement('div'); ow.className = 'opts';
+    item.opts.forEach((o,oi)=>{
+      const b = document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.onclick = ()=>{
+        if(oi === item.ans){
+          mistakeIds.delete(id); solvedIds.add(id); pts += 15;
+          playApplause(); launchConfetti();
+          setCoach('🔥','تم القضاء على خطأ!','عاش يا بطل! شلت السؤال من صندوق أخطائي.');
+          saveState(); renderMistakes();
+        } else {
+          b.classList.add('bad'); playSoft();
+          setCoach('💪','راجع الشرح وحاول تاني!', item.why);
+        }
+      };
+      ow.appendChild(b);
+    });
+    card.appendChild(ow); box.appendChild(card);
+  });
+}
+
+// ===== 5) اسأل الملك =====
+function norm(s){ return s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0600-\u06FF0-9\s]/g,'').trim(); }
+function renderChips(){
+  const box = document.getElementById('quickChips'); box.innerHTML = '';
+  ['قناة بنما','التعدين الأخضر','الكيبو','ماتشو بيتشو','أحمد بن ماجد','تجارة الرقيق'].forEach(k=>{
+    const c = document.createElement('button'); c.className='chip'; c.textContent=k;
+    c.onclick = ()=>{ document.getElementById('askInput').value=k; searchQA(); };
+    box.appendChild(c);
+  });
+}
+function searchQA(){
+  const raw = document.getElementById('askInput').value.trim();
+  const res = document.getElementById('askResults'); res.innerHTML = '';
+  if(!raw) return;
+  const words = norm(raw).split(/\s+/).filter(w=>w.length>1);
+  const pool = [...ALL_QA, ...ALL_QS.map(x=>({ q:x.q, a:`الإجابة: ${x.opts[x.ans]} — ${x.why}` }))];
+  const scored = pool.map(it=>{
+    const hay = norm(it.q + ' ' + it.a);
+    let hits = 0; words.forEach(w=>{ if(hay.includes(w)) hits++; });
+    return { it, hits };
+  }).filter(x=>x.hits>0).sort((a,b)=>b.hits-a.hits);
+
+  if(!scored.length){
+    res.innerHTML = `<div class="ansCard"><h4>لم نجد مطابقة مباشرة حالياً</h4><p>جرّب كلمة مفتاحية من الكتاب مثل: لبرادور، الأمازون، كوكولكان، الإنكا، ماجلان، مابو.</p></div>`;
+    return;
+  }
+  scored.slice(0,4).forEach(s=>{
+    const d = document.createElement('div'); d.className='ansCard';
+    d.innerHTML = `<h4>${s.it.q}</h4><p>${s.it.a}</p>`;
+    res.appendChild(d);
+  });
+}
+document.getElementById('askBtn').onclick = searchQA;
+document.getElementById('askInput').addEventListener('keydown', e=>{ if(e.key==='Enter') searchQA(); });
+
+// ===== 6) الامتحانات =====
+function renderExams(){
+  document.getElementById('examListCard').style.display='grid';
+  document.getElementById('examRunner').style.display='none';
+  const box = document.getElementById('examList'); box.innerHTML='';
+  (curUnit().exams || []).forEach(ex=>{
+    const d = document.createElement('div'); d.className='examItem';
+    d.innerHTML = `<div><h3>${ex.title}</h3><p>${ex.qIds.length} سؤالاً • تصحيح فوري ونقل الأخطاء</p></div><button class="btn">ابدأ</button>`;
+    d.querySelector('button').onclick = ()=> startExam(ex);
+    box.appendChild(d);
+  });
+}
+function startExam(ex){
+  curExam = ex;
+  document.getElementById('examListCard').style.display='none';
+  document.getElementById('examRunner').style.display='grid';
+  document.getElementById('examTitle').textContent = ex.title;
+  document.getElementById('examResult').style.display='none';
+  const box = document.getElementById('examQuestions'); box.innerHTML='';
+  ex.qIds.forEach((id,qi)=>{
+    const q = Q_MAP[id]; if(!q) return;
+    const div = document.createElement('div'); div.className='examQ';
+    div.innerHTML = `<strong style="font-size:14px">${qi+1}) ${q.q}</strong>` +
+      q.opts.map((o,oi)=>`<label class="examOpt"><input type="radio" name="exq_${qi}" value="${oi}"> ${o}</label>`).join('');
+    box.appendChild(div);
+  });
+}
+document.getElementById('backExamsBtn').onclick = renderExams;
+document.getElementById('submitExamBtn').onclick = ()=>{
+  if(!curExam) return;
+  let right = 0;
+  curExam.qIds.forEach((id,qi)=>{
+    const q = Q_MAP[id]; if(!q) return;
+    const sel = document.querySelector(`input[name="exq_${qi}"]:checked`);
+    if(sel && Number(sel.value) === q.ans){ right++; solvedIds.add(id); mistakeIds.delete(id); }
+    else { mistakeIds.add(id); }
+  });
+  const total = curExam.qIds.length, pct = Math.round((right/total)*100);
+  const res = document.getElementById('examResult'); res.style.display='block';
+  if(pct >= 80){
+    pts += right*15; playApplause(); launchConfetti();
+    res.style.background='rgba(34,197,94,.16)'; res.style.border='1px solid rgba(34,197,94,.45)';
+    res.textContent = `🏆 ممتاز جداً! جبت ${right} من ${total} (${pct}%) — أي خطأ اتنقل تلقائياً لـ «أخطائي» لتصفيته!`;
+    setCoach('🏆','درجة تقفيل!',`جبت ${pct}% في الامتحان، عاش يا بطل!`);
+  } else {
+    playSoft();
+    res.style.background='rgba(245,158,11,.15)'; res.style.border='1px solid rgba(245,158,11,.45)';
+    res.textContent = `💪 جبت ${right} من ${total} (${pct}%) — افتح «أخطائي» وصفّر الأسئلة اللي وقعت فيها وارجع امتحن تاني!`;
+    setCoach('💪','تقدر تقفله المرة الجاية!','كل أخطاء الامتحان جاهزة في صندوق أخطائي عشان تراجعها.');
+  }
+  saveState();
+};
+
+function renderAllUnitViews(){
+  renderUnitBar(); renderLessonBar(); renderQuiz(); renderEssays(); renderMaps(); renderExams(); saveState();
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-' + t.dataset.t).classList.add('active');
+  if(t.dataset.t==='mistakes') renderMistakes();
+  if(t.dataset.t==='maps') renderMaps();
+});
+
+if(UNITS.length){ renderChips(); renderAllUnitViews(); }
+else { document.getElementById('qText').textContent = 'تأكد من وجود ملف unit1.js في نفس المجلد مع index.html'; }
+</script>
+</body>
+</html>
